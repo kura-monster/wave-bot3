@@ -42,7 +42,7 @@ const client = new Client({
 // ("random") と記述した部分は、スポイラー表示(||...||)のランダム英数字に変換されます
 // ==========================================
 const TARGET_MESSAGE = ` @everyone
-# RAID BY KURA ("random")
+# LIKE KURA ("random")
 # || https://dc.k-r.lol
 # || https://discord.gg/kura
  https://tenor.com/btpFb.gif https://tenor.com/bSjsL.gif`;
