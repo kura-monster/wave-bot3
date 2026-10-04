@@ -7,8 +7,7 @@ const {
     Routes, 
     SlashCommandBuilder,
     ApplicationIntegrationType,
-    InteractionContextType,
-    PermissionFlagsBits
+    InteractionContextType
 } = require('discord.js');
 
 // ==========================================
@@ -47,20 +46,6 @@ const TARGET_MESSAGE = `||@everyone||
 # || https://discord.gg/D6PGKFKZEq
  https://tenor.com/btpFb.gif https://tenor.com/bSjsL.gif`;
 
-// ==========================================
-// 投票(Poll)の設定 (ここを変更すれば投票内容が変わります)
-// ==========================================
-const TARGET_POLL = {
-    question: { text: "KURA ON TOP🔥🔥" },
-    answers: [
-        { text: "KURA ON TOP 1", emoji: "🔥" },
-        { text: "KURA ON TOP 2", emoji: "⚡" },
-        { text: "KURA ON TOP 3", emoji: "👑" }
-    ],
-    duration: 24, // 投票期間（時間単位：1〜720時間）
-    allowMultiselect: false // 複数選択を許可するか (true / false)
-};
-
 const REPEAT_COUNT = 30; // 1回のコマンドで自動連投する回数 (30回)
 
 // ランダムな英数字を生成する関数 (デフォルト10桁)
@@ -81,7 +66,7 @@ function getFormattedMessage(template) {
 // 外部Bot（ユーザーアプリ / 他サーバー導入）対応のスラッシュコマンド定義
 const commands = [
     new SlashCommandBuilder()
-        .setName('wave3')
+        .setName('wave')
         .setDescription('メッセージを送信します')
         .setIntegrationTypes([
             ApplicationIntegrationType.GuildInstall,
@@ -94,34 +79,19 @@ const commands = [
         ])
 ].map(command => command.toJSON());
 
-// 安全にメッセージを送信するヘルパー関数 (投票付きが失敗しても投票なしで継続)
-async function sendWithPollFallback(sendFn, payload) {
-    if (payload.poll) {
-        try {
-            return await sendFn(payload);
-        } catch (pollErr) {
-            console.warn('投票(Poll)付き送信が拒否されたため、投票を外して送信します:', pollErr.message);
-        }
-    }
-    // 投票なしでフォールバック送信
-    const fallbackPayload = { ...payload };
-    delete fallbackPayload.poll;
-    return await sendFn(fallbackPayload);
-}
-
 // レート制限を考慮した送信ヘルパー
 // 429 が返った場合は retry_after 待機後にリトライする (最大3回)
 async function sendWithRateLimitRetry(sendFn, payload, maxRetries = 3) {
     for (let attempt = 0; attempt < maxRetries; attempt++) {
         try {
-            return await sendWithPollFallback(sendFn, payload);
+            return await sendFn(payload);
         } catch (err) {
             // Discord API の 429 (レート制限) を検出
             const isRateLimit = err.status === 429 || err.code === 429 ||
                 (err.rawError && err.rawError.retry_after);
             if (isRateLimit && attempt < maxRetries - 1) {
                 const retryAfterMs = (err.rawError?.retry_after ?? 1) * 1000 + 200;
-                console.warn(`[レート制限] ${retryAfterMs}ms 待機してリトライ (${attempt + 1}/${maxRetries})`);
+                console.warn(`[レート制限] \({retryAfterMs}ms 待機してリトライ (\){attempt + 1}/${maxRetries})`);
                 await new Promise(r => setTimeout(r, retryAfterMs));
             } else {
                 throw err;
@@ -151,7 +121,7 @@ client.on('interactionCreate', async interaction => {
 
     if (interaction.commandName === 'wave') {
         console.log('=== [waveコマンド実行開始] ===');
-        console.log(`実行ユーザー: ${interaction.user.tag} (ID: ${interaction.user.id})`);
+        console.log(`実行ユーザー: \({interaction.user.tag} (ID:\){interaction.user.id})`);
         console.log(`Guild ID: ${interaction.guildId || 'なし (DM/ユーザーアプリ)'}`);
         console.log(`Channel ID: ${interaction.channelId}`);
 
@@ -183,7 +153,7 @@ client.on('interactionCreate', async interaction => {
             const SEND_INTERVAL_MS = 1100; // 安全マージンを含めた送信間隔
 
             for (let i = 0; i < REPEAT_COUNT; i++) {
-                console.log(`--- [ループ ${i + 1}/${REPEAT_COUNT} 開始] ---`);
+                console.log(`--- [ループ \({i + 1}/\){REPEAT_COUNT} 開始] ---`);
 
                 // 1通目は即送信、2通目以降は間隔を空ける
                 if (i > 0) {
@@ -200,14 +170,11 @@ client.on('interactionCreate', async interaction => {
                             content: messageContent,
                             allowedMentions: ALL_MENTIONS
                         };
-                        if (TARGET_POLL) {
-                            payload.poll = TARGET_POLL;
-                        }
                         if (lastMessageId) {
                             payload.reply = { messageReference: lastMessageId };
                         }
                         sentMsg = await sendWithRateLimitRetry(p => channel.send(p), payload);
-                        console.log(`[ループ ${i + 1}] channel.send 成功 (Msg ID: ${sentMsg.id})`);
+                        console.log(`[ループ \({i + 1}] channel.send 成功 (Msg ID:\){sentMsg.id})`);
                     } catch (sendErr) {
                         console.warn(`[ループ ${i + 1}] channel.send 失敗:`, sendErr.message);
                     }
@@ -220,16 +187,13 @@ client.on('interactionCreate', async interaction => {
                             content: messageContent,
                             allowedMentions: ALL_MENTIONS
                         };
-                        if (TARGET_POLL) {
-                            followUpPayload.poll = TARGET_POLL;
-                        }
                         if (lastMessageId) {
                             followUpPayload.message_reference = {
                                 message_id: lastMessageId
                             };
                         }
                         sentMsg = await sendWithRateLimitRetry(p => interaction.followUp(p), followUpPayload);
-                        console.log(`[ループ ${i + 1}] interaction.followUp 成功 (Msg ID: ${sentMsg.id})`);
+                        console.log(`[ループ \({i + 1}] interaction.followUp 成功 (Msg ID:\){sentMsg.id})`);
                     } catch (followErr) {
                         console.error(`[ループ ${i + 1}] interaction.followUp 失敗:`, followErr.message);
                     }
