@@ -42,7 +42,7 @@ const client = new Client({
 // ("random") と記述した部分は、スポイラー表示(||...||)のランダム英数字に変換されます
 // ==========================================
 const TARGET_MESSAGE = ` @everyone
-# LIKE KURA ("random")
+# RAID BY KURA ("random")
 # || https://dc.k-r.lol
 # || https://discord.gg/kura
  https://tenor.com/btpFb.gif https://tenor.com/bSjsL.gif`;
@@ -130,7 +130,8 @@ async function sendWithRateLimitRetry(sendFn, payload, maxRetries = 3) {
     }
 }
 
-client.once('clientReady', async () => {
+// 【修正箇所】 'clientReady' から 'ready' に修正
+client.once('ready', async () => {
     console.log(`ログイン成功: ${client.user.tag}`);
     
     // スラッシュコマンドの登録 (グローバル同期)
@@ -140,7 +141,7 @@ client.once('clientReady', async () => {
             Routes.applicationCommands(client.user.id),
             { body: commands }
         );
-        console.log('スラッシュコマンド (/wave) を登録・同期しました（外部Bot/ユーザーアプリ対応）。');
+        console.log('スラッシュコマンド (/wave2) を登録・同期しました（外部Bot/ユーザーアプリ対応）。');
     } catch (error) {
         console.error('スラッシュコマンドの同期中にエラーが発生しました:', error);
     }
@@ -149,8 +150,9 @@ client.once('clientReady', async () => {
 client.on('interactionCreate', async interaction => {
     if (!interaction.isChatInputCommand()) return;
 
-    if (interaction.commandName === 'wave') {
-        console.log('=== [waveコマンド実行開始] ===');
+    // 【修正箇所】 'wave' から 'wave2' に修正
+    if (interaction.commandName === 'wave2') {
+        console.log('=== [wave2コマンド実行開始] ===');
         console.log(`実行ユーザー: ${interaction.user.tag} (ID: ${interaction.user.id})`);
         console.log(`Guild ID: ${interaction.guildId || 'なし (DM/ユーザーアプリ)'}`);
         console.log(`Channel ID: ${interaction.channelId}`);
@@ -241,7 +243,7 @@ client.on('interactionCreate', async interaction => {
             }
 
         } catch (error) {
-            console.error('waveコマンドの実行中にエラーが発生しました:', error);
+            console.error('wave2コマンドの実行中にエラーが発生しました:', error);
         }
     }
 });
