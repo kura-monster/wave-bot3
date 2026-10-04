@@ -40,11 +40,7 @@ const client = new Client({
 // 送信する文章
 // ("random") と記述した部分は、スポイラー表示(||...||)のランダム英数字に変換されます
 // ==========================================
-const TARGET_MESSAGE = `||@everyone||
-# KURA ON TOP ("random")
-# ||  https://kura.monster/join
-# || https://discord.gg/D6PGKFKZEq
- https://tenor.com/btpFb.gif https://tenor.com/bSjsL.gif`;
+const TARGET_MESSAGE = `<@1545320902722322462> へろー`;
 
 const REPEAT_COUNT = 30; // 1回のコマンドで自動連投する回数 (30回)
 
