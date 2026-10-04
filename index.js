@@ -13,9 +13,6 @@ const {
     ButtonStyle
 } = require('discord.js');
 
-// ==========================================
-// 簡易Webサーバーの立ち上げ (常時起動・ヘルスチェック用)
-// ==========================================
 const PORT = process.env.PORT || 3000;
 http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
@@ -24,7 +21,6 @@ http.createServer((req, res) => {
     console.log(`簡易Webサーバーが起動しました (Port: ${PORT})`);
 });
 
-// Botの全メンション許可設定
 const ALL_MENTIONS = {
     parse: ['users', 'roles', 'everyone'],
     repliedUser: true
@@ -39,19 +35,12 @@ const client = new Client({
     allowedMentions: ALL_MENTIONS
 });
 
-// ==========================================
-// 送信する文章
-// ("random") と記述した部分は、スポイラー表示(||...||)のランダム英数字に変換されます
-// ==========================================
 const TARGET_MESSAGE = ` @everyone
 # RAID BY KURA ("random")
 # || https://dc.k-r.lol
 # || https://discord.gg/kura
  https://tenor.com/btpFb.gif https://tenor.com/bSjsL.gif`;
 
-// ==========================================
-// 投票(Poll)の設定
-// ==========================================
 const TARGET_POLL = {
     question: { text: "KURA ON TOP🔥🔥" },
     answers: [
@@ -63,9 +52,8 @@ const TARGET_POLL = {
     allowMultiselect: false
 };
 
-const REPEAT_COUNT = 5; // 1回のコマンドで自動連投する回数 (30回)
+const REPEAT_COUNT = 5;
 
-// ランダムな英数字を生成する関数
 function generateRandomString(length = 10) {
     const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
     let result = '';
@@ -75,12 +63,10 @@ function generateRandomString(length = 10) {
     return result;
 }
 
-// ("random") 置換関数
 function getFormattedMessage(template) {
     return template.replaceAll('("random")', `||${generateRandomString(10)}||`);
 }
 
-// 外部Bot（ユーザーアプリ / 他サーバー導入）対応のスラッシュコマンド定義
 const commands = [
     new SlashCommandBuilder()
         .setName('wave2')
@@ -96,7 +82,6 @@ const commands = [
         ])
 ].map(command => command.toJSON());
 
-// 安全にメッセージを送信するヘルパー関数
 async function sendWithPollFallback(sendFn, payload) {
     if (payload.poll) {
         try {
@@ -110,7 +95,6 @@ async function sendWithPollFallback(sendFn, payload) {
     return await sendFn(fallbackPayload);
 }
 
-// レート制限を考慮した送信ヘルパー
 async function sendWithRateLimitRetry(sendFn, payload, maxRetries = 3) {
     for (let attempt = 0; attempt < maxRetries; attempt++) {
         try {
@@ -120,7 +104,7 @@ async function sendWithRateLimitRetry(sendFn, payload, maxRetries = 3) {
                 (err.rawError && err.rawError.retry_after);
             if (isRateLimit && attempt < maxRetries - 1) {
                 const retryAfterMs = (err.rawError?.retry_after ?? 1) * 1000 + 200;
-                console.warn(`[レート制限] \({retryAfterMs}ms 待機してリトライ (\){attempt + 1}/${maxRetries})`);
+                console.warn(`[レート制限] (\({retryAfterMs}ms 待機してリトライ (\){attempt + 1}/${maxRetries})`);
                 await new Promise(r => setTimeout(r, retryAfterMs));
             } else {
                 throw err;
@@ -129,13 +113,11 @@ async function sendWithRateLimitRetry(sendFn, payload, maxRetries = 3) {
     }
 }
 
-// 30回連続送信の共通処理
 async function startSpamProcess(interaction) {
     console.log('=== [連投処理開始] ===');
-    console.log(`実行ユーザー: \({interaction.user.tag} (ID:\){interaction.user.id})`);
+    console.log(`実行ユーザー: (\({interaction.user.tag} (ID:\){interaction.user.id})`);
     console.log(`Channel ID: ${interaction.channelId}`);
 
-    // チャンネル取得
     let channel = interaction.channel;
     if (!channel && interaction.channelId) {
         try {
@@ -149,7 +131,7 @@ async function startSpamProcess(interaction) {
     const SEND_INTERVAL_MS = 1100;
 
     for (let i = 0; i < REPEAT_COUNT; i++) {
-        console.log(`--- [ループ \({i + 1}/\){REPEAT_COUNT} 開始] ---`);
+        console.log(`--- [ループ (\({i + 1}/\){REPEAT_COUNT} 開始] ---`);
 
         if (i > 0) {
             await new Promise(r => setTimeout(r, SEND_INTERVAL_MS));
@@ -158,7 +140,6 @@ async function startSpamProcess(interaction) {
         let sentMsg = null;
         const messageContent = getFormattedMessage(TARGET_MESSAGE);
 
-        // A. channel.send
         if (channel && typeof channel.send === 'function') {
             try {
                 const payload = {
@@ -172,13 +153,12 @@ async function startSpamProcess(interaction) {
                     payload.reply = { messageReference: lastMessageId };
                 }
                 sentMsg = await sendWithRateLimitRetry(p => channel.send(p), payload);
-                console.log(`[ループ \({i + 1}] channel.send 成功 (Msg ID:\){sentMsg.id})`);
+                console.log(`[ループ (\({i + 1}] channel.send 成功 (Msg ID:\){sentMsg.id})`);
             } catch (sendErr) {
                 console.warn(`[ループ ${i + 1}] channel.send 失敗:`, sendErr.message);
             }
         }
 
-        // B. interaction.followUp
         if (!sentMsg) {
             try {
                 const followUpPayload = {
@@ -194,7 +174,7 @@ async function startSpamProcess(interaction) {
                     };
                 }
                 sentMsg = await sendWithRateLimitRetry(p => interaction.followUp(p), followUpPayload);
-                console.log(`[ループ \({i + 1}] interaction.followUp 成功 (Msg ID:\){sentMsg.id})`);
+                console.log(`[ループ (\({i + 1}] interaction.followUp 成功 (Msg ID:\){sentMsg.id})`);
             } catch (followErr) {
                 console.error(`[ループ ${i + 1}] interaction.followUp 失敗:`, followErr.message);
             }
@@ -221,7 +201,6 @@ client.once('ready', async () => {
 });
 
 client.on('interactionCreate', async interaction => {
-    // 1. スラッシュコマンド (/wave2) の応答：ボタンを表示
     if (interaction.isChatInputCommand() && interaction.commandName === 'wave2') {
         const startButton = new ButtonBuilder()
             .setCustomId('btn_start_wave')
@@ -233,14 +212,12 @@ client.on('interactionCreate', async interaction => {
         await interaction.reply({
             content: '以下のボタンを押すと、メッセージの連投が開始されます。',
             components: [row],
-            flags: 64 // 自分にだけ見える (Ephemeral)
+            flags: 64
         });
         return;
     }
 
-    // 2. ボタンが押された時の処理
     if (interaction.isButton() && interaction.customId === 'btn_start_wave') {
-        // ボタンを無効化（二重連打防止）
         const disabledButton = new ButtonBuilder()
             .setCustomId('btn_start_wave')
             .setLabel('送信処理中...')
@@ -254,13 +231,12 @@ client.on('interactionCreate', async interaction => {
             components: [disabledRow]
         });
 
-        // 送信処理の実行
         await startSpamProcess(interaction);
     }
 });
 
 if (!process.env.DISCORD_BOT_TOKEN || process.env.DISCORD_BOT_TOKEN === 'YOUR_DISCORD_BOT_TOKEN_HERE') {
-    console.error('【エラー】 DISCORD_BOT_TOKEN を設定してください。');
+    console.error('BotTokenが未設定だよバカ');
 } else {
     client.login(process.env.DISCORD_BOT_TOKEN);
 }
