@@ -18,7 +18,7 @@ http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('Bot is alive!');
 }).listen(PORT, () => {
-    console.log(`うおｗServerが起動しました (Port: ${PORT})`);
+    console.log(`完了 (Port: ${PORT})`);
 });
 
 const ALL_MENTIONS = {
