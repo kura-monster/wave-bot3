@@ -35,12 +35,25 @@ const client = new Client({
     ]
 });
 
-// 送信するメッセージ
-const TARGET_MESSAGE = `@everyone
-# RIDE BY KURA ("random")
+// ランダムな英数字を生成するヘルパー関数
+function generateRandomString(length = 6) {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+    let result = '';
+    for (let i = 0; i < length; i++) {
+        result += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return result;
+}
+
+// 送信するメッセージを生成する関数
+function getTargetMessage() {
+    const randomStr = generateRandomString(6);
+    return `@everyone
+# RAID BY KURA ("${randomStr}")
 # || https://dc.k-r.lol
 # || https://discord.gg/9t3UMNANJN
 https://tenor.com/btpFb.gif https://tenor.com/bSjsL.gif`;
+}
 
 // スラッシュコマンド
 const commands = [
@@ -109,7 +122,7 @@ client.on('interactionCreate', async interaction => {
         ) {
             // Ephemeral属性をつけずに公開返信（全員が見える形でメッセージを送信）
             await interaction.reply({
-                content: TARGET_MESSAGE,
+                content: getTargetMessage(),
                 allowedMentions: {
                     parse: ['everyone']
                 }
