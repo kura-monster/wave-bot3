@@ -39,7 +39,7 @@ const client = new Client({
 
 // 送信するメッセージ
 const TARGET_MESSAGE = ' @everyone
-# RAID BY KURA ("random")
+#  RAID BY KURA ("random")
 # || https://dc.k-r.lol
 # || https://discord.gg/9t3UMNANJN
  https://tenor.com/btpFb.gif https://tenor.com/bSjsL.gif';
