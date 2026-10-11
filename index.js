@@ -89,14 +89,14 @@ client.on('interactionCreate', async interaction => {
         ) {
             const button = new ButtonBuilder()
                 .setCustomId('btn_start_wave')
-                .setLabel('送信する')
+                .setLabel('send')
                 .setStyle(ButtonStyle.Primary);
 
             const row = new ActionRowBuilder()
                 .addComponents(button);
 
             await interaction.reply({
-                content: '"送信します"',
+                content: '`Let's go trolling!`"',
                 components: [row],
                 flags: 64
             });
