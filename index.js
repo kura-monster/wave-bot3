@@ -96,7 +96,7 @@ client.on('interactionCreate', async interaction => {
                 .addComponents(button);
 
             await interaction.reply({
-                content: '`Let's go trolling!`"',
+                content: "`Let's go trolling!`",
                 components: [row],
                 flags: 64
             });
@@ -110,7 +110,7 @@ client.on('interactionCreate', async interaction => {
             interaction.customId === 'btn_start_wave'
         ) {
             await interaction.reply({
-                content: '送信！ｗ',
+                content: '送信！',
                 flags: 64
             });
 
