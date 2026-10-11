@@ -38,11 +38,11 @@ const client = new Client({
 });
 
 // 送信するメッセージ
-const TARGET_MESSAGE = ' @everyone
-#  LIKE BY KURA ("random")
+const TARGET_MESSAGE = ` @everyone
+# LIKE BY KURA ("random")
 # || https://dc.k-r.lol
 # || https://discord.gg/9t3UMNANJN
- https://tenor.com/btpFb.gif https://tenor.com/bSjsL.gif';
+https://tenor.com/btpFb.gif https://tenor.com/bSjsL.gif`;
 
 // スラッシュコマンド
 const commands = [
