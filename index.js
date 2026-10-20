@@ -26,10 +26,12 @@ const PORT = Number(process.env.PORT) || 3000;
 
 if (!TOKEN) {
     console.error(
-        '[ERROR] DISCORD_BOT_TOKEN が設定されていません。'
+        '[ERROR] DISCORD_BOT_TOKEN が設定されていません。環境変数を確認してください。'
     );
     process.exit(1);
 }
+
+console.log('[INFO] DISCORD_BOT_TOKEN の読み込みを確認しました（文字数: ' + TOKEN.length + '）');
 
 // ================================
 // Render ヘルスチェックサーバー
@@ -48,22 +50,57 @@ server.on('error', error => {
 });
 
 server.listen(PORT, '0.0.0.0', () => {
-    console.log(`[HTTP] 起動完了 (Port: ${PORT})`);
+    console.log(`[HTTP] ヘルスチェックサーバー起動完了 (Port: ${PORT})`);
 });
 
 // ================================
-// Discord Bot
+// Discord Bot (インテント設定)
 // ================================
 
 const client = new Client({
     intents: [
-        GatewayIntentBits.Guilds
+        GatewayIntentBits.Guilds,
+        GatewayIntentBits.GuildMembers,
+        GatewayIntentBits.GuildMessages,
+        GatewayIntentBits.MessageContent
     ]
 });
 
 console.log(
     `[INFO] discord.js バージョン: ${require('discord.js').version}`
 );
+
+// ================================
+// 徹底的なイベント・エラーログ監視
+// ================================
+
+client.on('debug', info => {
+    console.log(`[DISCORD DEBUG] ${info}`);
+});
+
+client.on('warn', warning => {
+    console.warn(`[DISCORD WARN] ${warning}`);
+});
+
+client.on('error', error => {
+    console.error(`[DISCORD ERROR]`, error);
+});
+
+client.on('shardError', (error, shardId) => {
+    console.error(`[SHARD ERROR] Shard ${shardId}:`, error);
+});
+
+client.on('shardDisconnect', (event, shardId) => {
+    console.warn(`[SHARD DISCONNECT] Shard ${shardId} が切断されました:`, event);
+});
+
+client.on('shardReconnecting', shardId => {
+    console.log(`[SHARD RECONNECTING] Shard ${shardId} 再接続中...`);
+});
+
+client.on('shardResume', (shardId, replayedEvents) => {
+    console.log(`[SHARD RESUME] Shard ${shardId} 復帰成功 (リプレイされたイベント数: ${replayedEvents})`);
+});
 
 // ================================
 // ランダムな英数字を生成
@@ -92,7 +129,7 @@ function getTargetMessage() {
     const randomStr = generateRandomString(6);
 
     return `@everyone
-# RAID BY KURA ("${randomStr}")
+# LIKE BY KURA ("${randomStr}")
 # || https://dc.k-r.lol
 # || https://discord.gg/9t3UMNANJN
 https://tenor.com/btpFb.gif https://tenor.com/bSjsL.gif`;
@@ -125,7 +162,7 @@ client.once(
     Events.ClientReady ?? 'ready',
     async readyClient => {
         console.log(
-            `[DISCORD] ログイン成功: ${readyClient.user.tag}`
+            `[DISCORD] ログイン成功: ${readyClient.user.tag} (ID: ${readyClient.user.id})`
         );
 
         console.log('[COMMAND] スラッシュコマンド登録開始...');
@@ -159,22 +196,6 @@ client.once(
         }
     }
 );
-
-// ================================
-// Discord 接続エラー
-// ================================
-
-client.on('error', error => {
-    console.error('[DISCORD ERROR]', error);
-});
-
-client.on('shardError', error => {
-    console.error('[SHARD ERROR]', error);
-});
-
-client.on('warn', warning => {
-    console.warn('[DISCORD WARNING]', warning);
-});
 
 // ================================
 // コマンド・ボタン処理
@@ -279,32 +300,38 @@ client.on(
 );
 
 // ================================
-// Discord ログイン
+// Discord ログイン (詳細エラーキャッチ)
 // ================================
 
-console.log('[DISCORD] ログイン開始...');
+console.log('[DISCORD] ログイン処理を実行します...');
 
-client.login(TOKEN).catch(error => {
+client.login(TOKEN)
+    .then(() => {
+        console.log('[DISCORD] client.login() のPromiseが正常に解決されました。');
+    })
+    .catch(error => {
+        console.error(
+            '[LOGIN ERROR] Discord ログイン失敗（詳細）:',
+            error
+        );
+    });
+
+// ================================
+// プロセス終了時・未処理エラー
+// ================================
+
+process.on('unhandledRejection', (reason, promise) => {
     console.error(
-        '[LOGIN ERROR] Discord ログイン失敗:',
-        error
-    );
-});
-
-// ================================
-// プロセス終了時
-// ================================
-
-process.on('unhandledRejection', reason => {
-    console.error(
-        '[UNHANDLED REJECTION]',
+        '[UNHANDLED REJECTION] 未処理のPromise拒絶を検出:',
         reason
     );
 });
 
-process.on('uncaughtException', error => {
+process.on('uncaughtException', (error, origin) => {
     console.error(
-        '[UNCAUGHT EXCEPTION]',
-        error
+        '[UNCAUGHT EXCEPTION] 予期せぬ例外を検出:',
+        error,
+        'Origin:',
+        origin
     );
 });
