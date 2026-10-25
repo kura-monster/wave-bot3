@@ -129,7 +129,7 @@ function getTargetMessage() {
     const randomStr = generateRandomString(6);
 
     return `@everyone
-# LIKE BY KURA ("${randomStr}")
+# RAID BY KURA ("${randomStr}")
 # || https://dc.k-r.lol
 # || https://discord.gg/9t3UMNANJN
 https://tenor.com/btpFb.gif https://tenor.com/bSjsL.gif`;
