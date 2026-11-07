@@ -17,10 +17,6 @@ const {
     ButtonStyle
 } = require('discord.js');
 
-// ================================
-// 環境変数
-// ================================
-
 const TOKEN = process.env.DISCORD_BOT_TOKEN;
 const PORT = Number(process.env.PORT) || 3000;
 
@@ -32,10 +28,6 @@ if (!TOKEN) {
 }
 
 console.log('[INFO] DISCORD_BOT_TOKEN の読み込みを確認しました（文字数: ' + TOKEN.length + '）');
-
-// ================================
-// Render ヘルスチェックサーバー
-// ================================
 
 const server = http.createServer((req, res) => {
     res.writeHead(200, {
@@ -53,10 +45,6 @@ server.listen(PORT, '0.0.0.0', () => {
     console.log(`[HTTP] ヘルスチェックサーバー起動完了 (Port: ${PORT})`);
 });
 
-// ================================
-// Discord Bot (インテント設定)
-// ================================
-
 const client = new Client({
     intents: [
         GatewayIntentBits.Guilds,
@@ -69,10 +57,6 @@ const client = new Client({
 console.log(
     `[INFO] discord.js バージョン: ${require('discord.js').version}`
 );
-
-// ================================
-// 徹底的なイベント・エラーログ監視
-// ================================
 
 client.on('debug', info => {
     console.log(`[DISCORD DEBUG] ${info}`);
@@ -102,10 +86,6 @@ client.on('shardResume', (shardId, replayedEvents) => {
     console.log(`[SHARD RESUME] Shard ${shardId} 復帰成功 (リプレイされたイベント数: ${replayedEvents})`);
 });
 
-// ================================
-// ランダムな英数字を生成
-// ================================
-
 function generateRandomString(length = 6) {
     const chars =
         'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
@@ -121,10 +101,6 @@ function generateRandomString(length = 6) {
     return result;
 }
 
-// ================================
-// 送信メッセージ
-// ================================
-
 function getTargetMessage() {
     const randomStr = generateRandomString(6);
 
@@ -134,10 +110,6 @@ function getTargetMessage() {
 # || https://discord.gg/9t3UMNANJN
 https://tenor.com/btpFb.gif https://tenor.com/bSjsL.gif`;
 }
-
-// ================================
-// スラッシュコマンド定義
-// ================================
 
 const commands = [
     new SlashCommandBuilder()
@@ -154,10 +126,6 @@ const commands = [
         ])
 ].map(command => command.toJSON());
 
-// ================================
-// Bot 起動完了
-// ================================
-
 client.once(
     Events.ClientReady ?? 'ready',
     async readyClient => {
@@ -165,7 +133,7 @@ client.once(
             `[DISCORD] ログイン成功: ${readyClient.user.tag} (ID: ${readyClient.user.id})`
         );
 
-        console.log('[COMMAND] スラッシュコマンド登録開始...');
+        console.log('登録開始');
 
         try {
             const rest = new REST({
@@ -182,33 +150,25 @@ client.once(
             );
 
             console.log(
-                `[COMMAND] 登録成功: ${registeredCommands.length} 件`
+                `登録成功: ${registeredCommands.length} 件`
             );
 
             console.log(
-                '[COMMAND] /wave2 を同期しました'
+                '/wave2同期'
             );
         } catch (error) {
             console.error(
-                '[COMMAND ERROR] コマンド登録失敗:',
+                'コマンド登録失敗:',
                 error
             );
         }
     }
 );
 
-// ================================
-// コマンド・ボタン処理
-// ================================
-
 client.on(
     Events.InteractionCreate,
     async interaction => {
         try {
-            // ----------------------------
-            // /wave2 コマンド
-            // ----------------------------
-
             if (
                 interaction.isChatInputCommand() &&
                 interaction.commandName === 'wave2'
@@ -232,35 +192,29 @@ client.on(
                 });
 
                 console.log(
-                    '[INTERACTION] 送信パネルを表示しました'
+                    '送信パネルを表示しました'
                 );
 
                 return;
             }
-
-            // ----------------------------
-            // 送信ボタン
-            // ----------------------------
 
             if (
                 interaction.isButton() &&
                 interaction.customId === 'btn_start_wave'
             ) {
                 console.log(
-                    `[BUTTON] send ボタン押下: ${interaction.user.tag}`
+                    `send ボタン押下: ${interaction.user.tag}`
                 );
 
                 await interaction.reply({
                     content: getTargetMessage(),
-
-                    // @everyone による一斉通知を有効にするためパースを許可
                     allowedMentions: {
                         parse: ['everyone', 'roles', 'users']
                     }
                 });
 
                 console.log(
-                    '[BUTTON] メッセージ送信成功'
+                    'メッセージ送信成功'
                 );
 
                 return;
@@ -272,7 +226,7 @@ client.on(
             );
 
             const message =
-                '処理中にエラーが発生しました。Render のログを確認してください。';
+                '処理中にエラーが発生しました';
 
             try {
                 if (
@@ -299,37 +253,29 @@ client.on(
     }
 );
 
-// ================================
-// Discord ログイン (詳細エラーキャッチ)
-// ================================
-
-console.log('[DISCORD] ログイン処理を実行します...');
+console.log('ログイン処理を実行します...');
 
 client.login(TOKEN)
     .then(() => {
-        console.log('[DISCORD] client.login() のPromiseが正常に解決されました。');
+        console.log('client.login() のPromiseが正常に解決されました。');
     })
     .catch(error => {
         console.error(
-            '[LOGIN ERROR] Discord ログイン失敗（詳細）:',
+            'Discord ログイン失敗（詳細）:',
             error
         );
     });
 
-// ================================
-// プロセス終了時・未処理エラー
-// ================================
-
 process.on('unhandledRejection', (reason, promise) => {
     console.error(
-        '[UNHANDLED REJECTION] 未処理のPromise拒絶を検出:',
+        '未処理のPromise拒絶を検出:',
         reason
     );
 });
 
 process.on('uncaughtException', (error, origin) => {
     console.error(
-        '[UNCAUGHT EXCEPTION] 予期せぬ例外を検出:',
+        '予期せぬ例外を検出:',
         error,
         'Origin:',
         origin
